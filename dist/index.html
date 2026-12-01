@@ -96,7 +96,7 @@ body {
 
 	<meta name="theme-color" content="#141c23">
 		<link rel="manifest" href="app.webmanifest">
-		<script defer src="web-app.js?v=370a473e3cb7ac482124d876ddf3967c2254ec65351430821fe2a2383ed32aa3" data-release="370a473e3cb7ac482124d876ddf3967c2254ec65351430821fe2a2383ed32aa3"></script>
+		<script defer src="web-app.js?v=98e4a4164ee5c12c5de93a0a1f16a1256d00357c98d43cf58e9f86792a881013" data-release="98e4a4164ee5c12c5de93a0a1f16a1256d00357c98d43cf58e9f86792a881013"></script>
 		</head>
 	<body>
 		<canvas id="canvas">
@@ -113,10 +113,10 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="game-loader.js?v=6bb86738a42e59c6"></script>
+		<script src="game-loader.js?v=5d754af2fa2b5edb"></script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":184350212,"index.wasm":39509339},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":186112636,"index.wasm":39509339},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 function configureGameCanvas(canvas) {
   const aspect = 16 / 9;
@@ -127,7 +127,9 @@ function configureGameCanvas(canvas) {
     { title: '경량', maxWidth: 960 },
   ];
   const preferenceKey = 'the-soul.canvas-quality';
-  let mode = window.matchMedia('(pointer: coarse)').matches ? 3 : 1;
+  const mobile = window.matchMedia('(pointer: coarse)');
+  let mode = mobile.matches ? 3 : 1;
+  let rotated = false;
   try {
     const preference = localStorage.getItem(preferenceKey);
     const saved = Number(preference);
@@ -137,23 +139,89 @@ function configureGameCanvas(canvas) {
   }
 
   Object.assign(canvas.style, {
-    position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)',
+    position: 'absolute', left: '50%', top: '50%',
   });
 
+  function needsLandscape() {
+    return mobile.matches && window.innerHeight > window.innerWidth;
+  }
+
   function resize() {
-    const visibleWidth = Math.min(window.innerWidth, window.innerHeight * aspect);
+    // The browser supplies its own transform while the canvas is in fullscreen.
+    rotated = needsLandscape() && document.fullscreenElement !== canvas;
+    const frameWidth = rotated ? window.innerHeight : window.innerWidth;
+    const frameHeight = rotated ? window.innerWidth : window.innerHeight;
+    const visibleWidth = Math.min(frameWidth, frameHeight * aspect);
     const physicalWidth = visibleWidth * (window.devicePixelRatio || 1);
     const width = Math.max(16, Math.min(modes[mode].maxWidth, Math.round(physicalWidth / 16) * 16));
     const height = width / aspect;
+    canvas.style.transform = rotated ? 'translate(-50%, -50%) rotate(90deg)' : 'translate(-50%, -50%)';
     canvas.style.width = `${visibleWidth}px`;
     canvas.style.height = `${visibleWidth / aspect}px`;
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
   }
 
+  function unrotatePoint(point, bounds) {
+    return {
+      clientX: bounds.left + (point.clientY - bounds.top) * bounds.width / bounds.height,
+      clientY: bounds.top + (bounds.right - point.clientX) * bounds.height / bounds.width,
+    };
+  }
+
+  // Godot reads client coordinates relative to the transformed DOM bounding box.
+  // Supply coordinates in the canvas axes before its listeners read them.
+  function remapTouches(event) {
+    if (!rotated) return;
+    const bounds = canvas.getBoundingClientRect();
+    const touches = Array.from(event.changedTouches, touch => ({
+      identifier: touch.identifier,
+      ...unrotatePoint(touch, bounds),
+    }));
+    Object.defineProperty(event, 'changedTouches', { value: touches });
+  }
+  function remapMouse(event) {
+    if (!rotated) return;
+    const bounds = canvas.getBoundingClientRect();
+    const { clientX, clientY } = unrotatePoint(event, bounds);
+    Object.defineProperties(event, {
+      clientX: { value: clientX },
+      clientY: { value: clientY },
+      movementX: { value: event.movementY * bounds.width / bounds.height },
+      movementY: { value: -event.movementX * bounds.height / bounds.width },
+    });
+  }
+
+  async function requestLandscape() {
+    if (!mobile.matches || !screen.orientation?.lock) return false;
+    try {
+      await screen.orientation.lock('landscape');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+    canvas.addEventListener(type, remapTouches, { capture: true, passive: true });
+  }
+  canvas.addEventListener('mousedown', remapMouse, true);
+  window.addEventListener('mouseup', remapMouse, true);
+  window.addEventListener('pointermove', remapMouse, true);
+  mobile.addEventListener?.('change', resize);
+  document.addEventListener('fullscreenchange', async () => {
+    resize();
+    if (document.fullscreenElement !== canvas) return;
+    const locked = await requestLandscape();
+    if (!locked && needsLandscape() && document.fullscreenElement === canvas) {
+      // Portrait fullscreen suppresses the CSS rotation, so restore the playable view.
+      try { await document.exitFullscreen?.(); } catch {}
+    }
+  });
   if (window.ResizeObserver) new ResizeObserver(resize).observe(document.documentElement);
   window.addEventListener('resize', resize);
   resize();
+  requestLandscape();
 
   return function showQualityPicker() {
     const button = document.createElement('button');
