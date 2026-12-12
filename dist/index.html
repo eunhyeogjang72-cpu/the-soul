@@ -95,7 +95,9 @@ body {
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
 	<style id="soul-loading-style">
-/* 웹 첫 로딩 화면(약 180MB를 내려받는 동안 보이는 화면). 타이틀 화면과 같은 어두운 청록 분위기.
+/* 웹 첫 로딩 화면(약 200MB를 내려받는 동안 보이는 화면).
+   배경 장면과 영혼 불꽃은 픽셀 그림이다: assets/loading/loading-scene.png(320×180), soul-flame-sheet.png(48×64 × 8프레임).
+   빌드할 때 base64로 이 파일 안에 들어가므로 따로 내려받지 않는다.
    Godot 기본 셸의 #status 규칙보다 구체적이도록 모두 #status.soul-loading 아래에 둔다. */
 @font-face {
 	font-family: 'Soul Title';
@@ -104,12 +106,16 @@ body {
 }
 
 #status.soul-loading {
+	--sl-scene: url(data:image/png;base64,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);
+	--sl-flame: url(data:image/png;base64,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);
 	--sl-cream: #eee4cf;
 	--sl-tagline: #9aaeb1;
 	--sl-status: #c6b792;
 	--sl-note: #7e939c;
-	--sl-teal: #7fe8de;
-	--sl-teal-deep: #2c8f93;
+	--sl-teal: #78e0d6;
+	--sl-teal-mid: #34a8aa;
+	--sl-teal-deep: #1d6f7a;
+	--sl-night: #03080a;
 	position: absolute;
 	inset: 0;
 	z-index: 5;
@@ -119,9 +125,7 @@ body {
 	justify-content: center;
 	visibility: visible;
 	overflow: hidden;
-	background:
-		radial-gradient(ellipse 70% 55% at 50% 36%, #14393e 0%, rgba(14, 40, 45, 0.55) 45%, rgba(4, 10, 13, 0) 80%),
-		radial-gradient(ellipse 120% 100% at 50% 50%, #0a1a1e 0%, #04090c 70%, #010304 100%);
+	background: var(--sl-night);
 	color: var(--sl-cream);
 	font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
 	opacity: 1;
@@ -133,144 +137,121 @@ body {
 	pointer-events: none;
 }
 
-/* 화면 가장자리를 눌러 어둡게 */
-#status.soul-loading::after {
-	content: '';
+/* 픽셀 장면: 320×180 그림을 화면에 꽉 차게(cover) 키운다. 크기는 loading-screen.js가 정하고,
+   스크립트가 돌기 전에도 보이도록 CSS만으로 같은 값을 쓴다. 안의 위치는 모두 장면 크기 기준 %다. */
+#status.soul-loading .sl-stage {
 	position: absolute;
-	inset: 0;
-	pointer-events: none;
-	background: radial-gradient(ellipse 85% 85% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
-}
-
-/* 떠오르는 불씨 */
-#status.soul-loading .sl-embers {
-	position: absolute;
-	inset: 0;
+	left: 50%;
+	top: 50%;
+	width: max(100vw, 177.78vh);
+	aspect-ratio: 16 / 9;
+	transform: translate(-50%, -50%);
+	background: var(--sl-scene) center / 100% 100% no-repeat;
+	image-rendering: pixelated;
 	pointer-events: none;
 }
 
-#status.soul-loading .sl-embers i {
+/* 화면보다 장면이 작을 때(아주 넓거나 좁은 화면): 모서리를 배경색으로 풀어 경계가 보이지 않게 한다 */
+#status.soul-loading .sl-stage.fade-x {
+	-webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
+	mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
+}
+
+#status.soul-loading .sl-stage.fade-y {
+	-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 78%, transparent 100%);
+	mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 78%, transparent 100%);
+}
+
+/* 영혼 불꽃: 48×64 프레임 8장을 0.8초에 한 바퀴. 발밑이 룬 고리의 가운데(160,99)에 놓인다. */
+#status.soul-loading .sl-flame {
 	position: absolute;
-	bottom: -4%;
+	left: 42.5%;
+	top: 21.11%;
+	width: 15%;
+	aspect-ratio: 48 / 64;
+	background: var(--sl-flame) 0 0 / 800% 100% no-repeat;
+	image-rendering: pixelated;
+	animation: sl-flame 0.8s steps(1, end) infinite;
+}
+
+@keyframes sl-flame {
+	0% { background-position: 0 0; }
+	12.5% { background-position: 14.2857% 0; }
+	25% { background-position: 28.5714% 0; }
+	37.5% { background-position: 42.8571% 0; }
+	50% { background-position: 57.1429% 0; }
+	62.5% { background-position: 71.4286% 0; }
+	75% { background-position: 85.7143% 0; }
+	87.5% { background-position: 100% 0; }
+	100% { background-position: 100% 0; }
+}
+
+/* 떠다니는 먼지: 그림 한 칸(장면 폭의 1/320) 크기의 네모 */
+#status.soul-loading .sl-motes {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+
+#status.soul-loading .sl-motes i {
+	position: absolute;
+	bottom: 4%;
 	left: var(--x);
-	width: var(--s);
-	height: var(--s);
-	border-radius: 50%;
+	width: calc(0.3125% * var(--s));
+	aspect-ratio: 1;
 	background: var(--sl-teal);
-	box-shadow: 0 0 8px 1px rgba(127, 232, 222, 0.55);
 	opacity: 0;
-	animation: sl-ember var(--t) linear var(--d) infinite;
+	animation: sl-mote var(--t) linear var(--d) infinite;
 }
 
-#status.soul-loading .sl-embers i:nth-child(1) { --x: 8%; --s: 3px; --t: 11s; --d: -2s; }
-#status.soul-loading .sl-embers i:nth-child(2) { --x: 16%; --s: 2px; --t: 14s; --d: -9s; }
-#status.soul-loading .sl-embers i:nth-child(3) { --x: 24%; --s: 4px; --t: 12s; --d: -5s; }
-#status.soul-loading .sl-embers i:nth-child(4) { --x: 33%; --s: 2px; --t: 15s; --d: -12s; }
-#status.soul-loading .sl-embers i:nth-child(5) { --x: 41%; --s: 3px; --t: 10s; --d: -7s; }
-#status.soul-loading .sl-embers i:nth-child(6) { --x: 47%; --s: 2px; --t: 13s; --d: -1s; }
-#status.soul-loading .sl-embers i:nth-child(7) { --x: 54%; --s: 3px; --t: 16s; --d: -10s; }
-#status.soul-loading .sl-embers i:nth-child(8) { --x: 61%; --s: 2px; --t: 11s; --d: -4s; }
-#status.soul-loading .sl-embers i:nth-child(9) { --x: 68%; --s: 4px; --t: 14s; --d: -8s; }
-#status.soul-loading .sl-embers i:nth-child(10) { --x: 75%; --s: 2px; --t: 12s; --d: -3s; }
-#status.soul-loading .sl-embers i:nth-child(11) { --x: 82%; --s: 3px; --t: 15s; --d: -11s; }
-#status.soul-loading .sl-embers i:nth-child(12) { --x: 89%; --s: 2px; --t: 10s; --d: -6s; }
-#status.soul-loading .sl-embers i:nth-child(13) { --x: 29%; --s: 2px; --t: 17s; --d: -14s; }
-#status.soul-loading .sl-embers i:nth-child(14) { --x: 71%; --s: 3px; --t: 13s; --d: -13s; }
+#status.soul-loading .sl-motes i:nth-child(1) { --x: 31%; --s: 1; --t: 9s; --d: -1s; }
+#status.soul-loading .sl-motes i:nth-child(2) { --x: 37%; --s: 1; --t: 12s; --d: -6s; }
+#status.soul-loading .sl-motes i:nth-child(3) { --x: 44%; --s: 2; --t: 10s; --d: -3s; }
+#status.soul-loading .sl-motes i:nth-child(4) { --x: 49%; --s: 1; --t: 13s; --d: -9s; }
+#status.soul-loading .sl-motes i:nth-child(5) { --x: 53%; --s: 1; --t: 8s; --d: -5s; }
+#status.soul-loading .sl-motes i:nth-child(6) { --x: 58%; --s: 2; --t: 11s; --d: -2s; }
+#status.soul-loading .sl-motes i:nth-child(7) { --x: 64%; --s: 1; --t: 14s; --d: -10s; }
+#status.soul-loading .sl-motes i:nth-child(8) { --x: 70%; --s: 1; --t: 9.5s; --d: -7s; }
+#status.soul-loading .sl-motes i:nth-child(9) { --x: 26%; --s: 1; --t: 15s; --d: -12s; }
+#status.soul-loading .sl-motes i:nth-child(10) { --x: 75%; --s: 1; --t: 12.5s; --d: -4s; }
 
-@keyframes sl-ember {
-	0% { transform: translate3d(0, 0, 0); opacity: 0; }
-	12% { opacity: 0.85; }
+/* 바닥에서 올라와 벽 쪽으로 천천히 사라진다 */
+@keyframes sl-mote {
+	0% { bottom: 4%; left: var(--x); opacity: 0; }
+	10% { opacity: 0.9; }
 	60% { opacity: 0.5; }
-	100% { transform: translate3d(14px, -78vh, 0); opacity: 0; }
+	100% { bottom: 62%; left: calc(var(--x) + 4%); opacity: 0; }
 }
 
-#status.soul-loading .sl-center {
-	position: relative;
+/* 제목·진행 막대·팁: 바닥의 어두운 부분 위에 놓는다 */
+#status.soul-loading .sl-ui {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
 	z-index: 1;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	width: min(560px, 88vw);
+	padding: 11vh 16px clamp(14px, 4vh, 36px);
 	text-align: center;
-}
-
-/* 영혼 불꽃과 바닥의 룬 고리 */
-#status.soul-loading .sl-soul {
-	position: relative;
-	width: clamp(150px, 26vmin, 250px);
-	aspect-ratio: 5 / 6;
-	margin-bottom: clamp(-26px, -3vmin, -12px);
-}
-
-#status.soul-loading .sl-ring {
-	position: absolute;
-	left: -22%;
-	width: 144%;
-	bottom: 0;
-	overflow: visible;
-}
-
-#status.soul-loading .sl-ring ellipse {
-	fill: none;
-	stroke: rgba(150, 190, 190, 0.55);
-	stroke-width: 1.4;
-}
-
-#status.soul-loading .sl-ring .sl-ring-runes {
-	stroke: rgba(127, 232, 222, 0.5);
-	stroke-width: 2.2;
-	stroke-dasharray: 2 9 6 9 1 11;
-	animation: sl-runes 26s linear infinite;
-}
-
-@keyframes sl-runes {
-	to { stroke-dashoffset: -112; }
-}
-
-#status.soul-loading .sl-flame {
-	position: absolute;
-	left: 0;
-	bottom: 6%;
-	width: 100%;
-	height: 92%;
-	overflow: visible;
-	transform-origin: 50% 96%;
-	animation: sl-flicker 2.6s ease-in-out infinite;
-	filter: drop-shadow(0 0 18px rgba(110, 230, 222, 0.6));
-}
-
-#status.soul-loading .sl-flame .sl-flame-inner {
-	transform-origin: 50% 96%;
-	animation: sl-flicker-inner 1.9s ease-in-out infinite;
-}
-
-@keyframes sl-flicker {
-	0%, 100% { transform: scale(1, 1) skewX(0deg); }
-	30% { transform: scale(0.97, 1.05) skewX(-1.6deg); }
-	55% { transform: scale(1.02, 0.97) skewX(1.2deg); }
-	80% { transform: scale(0.99, 1.03) skewX(-0.6deg); }
-}
-
-@keyframes sl-flicker-inner {
-	0%, 100% { transform: scale(1, 1); opacity: 0.95; }
-	40% { transform: scale(0.94, 1.08); opacity: 1; }
-	70% { transform: scale(1.04, 0.95); opacity: 0.88; }
+	background: linear-gradient(to top, rgba(3, 8, 10, 0.95) 0, rgba(3, 8, 10, 0.82) 55%, rgba(3, 8, 10, 0) 100%);
 }
 
 #status.soul-loading .sl-title {
 	margin: 0;
 	font-family: 'Soul Title', 'Noto Serif', 'Noto Serif KR', Georgia, 'Times New Roman', serif;
 	font-weight: 400;
-	font-size: clamp(46px, 11vmin, 84px);
-	line-height: 1.1;
+	font-size: clamp(40px, 9vmin, 72px);
+	line-height: 1.05;
 	letter-spacing: 0.01em;
 	color: var(--sl-cream);
-	text-shadow: 0 0 28px rgba(127, 232, 222, 0.22), 0 2px 0 rgba(0, 0, 0, 0.5);
+	text-shadow: 0 0 22px rgba(120, 224, 214, 0.25), 0 2px 0 rgba(0, 0, 0, 0.6);
 }
 
 #status.soul-loading .sl-subtitle {
-	margin: 4px 0 clamp(22px, 5vmin, 40px);
-	font-size: clamp(13px, 2.3vmin, 16px);
+	margin: 4px 0 clamp(12px, 2.6vh, 22px);
+	font-size: clamp(13px, 2.2vmin, 16px);
 	color: var(--sl-tagline);
 	letter-spacing: 0.02em;
 }
@@ -294,21 +275,23 @@ body {
 	width: min(420px, 76vw);
 }
 
+/* 모서리가 각진 픽셀풍 막대: 안쪽을 가로 세 줄(밝은 줄·중간·어두운 줄)로 칠한다 */
 #status.soul-loading .sl-bar {
 	position: relative;
-	height: 6px;
+	height: 10px;
 	overflow: hidden;
-	border-radius: 999px;
-	background: rgba(154, 174, 177, 0.18);
-	box-shadow: inset 0 0 0 1px rgba(154, 174, 177, 0.16);
+	background: rgba(2, 8, 10, 0.85);
+	border: 2px solid #1b4e53;
+	box-sizing: border-box;
 }
 
 #status.soul-loading .sl-fill {
 	position: absolute;
 	inset: 0;
-	border-radius: inherit;
-	background: linear-gradient(90deg, var(--sl-teal-deep), var(--sl-teal));
-	box-shadow: 0 0 12px rgba(127, 232, 222, 0.65);
+	background: linear-gradient(to bottom,
+		var(--sl-teal) 0, var(--sl-teal) 2px,
+		var(--sl-teal-mid) 2px, var(--sl-teal-mid) 4px,
+		var(--sl-teal-deep) 4px, var(--sl-teal-deep) 100%);
 	transform: scaleX(0);
 	transform-origin: 0 50%;
 }
@@ -317,12 +300,12 @@ body {
 #status.soul-loading .sl-bar.is-indeterminate .sl-fill {
 	width: 36%;
 	transform: none;
-	animation: sl-sweep 1.5s ease-in-out infinite;
+	animation: sl-sweep 1.5s steps(24, end) infinite;
 }
 
 #status.soul-loading .sl-bar.is-preparing .sl-fill {
 	transform: scaleX(1);
-	animation: sl-pulse 1.4s ease-in-out infinite;
+	animation: sl-pulse 1.4s steps(6, end) infinite;
 }
 
 @keyframes sl-sweep {
@@ -338,14 +321,14 @@ body {
 #status.soul-loading .sl-readout {
 	display: flex;
 	justify-content: space-between;
-	margin-top: 10px;
-	font-size: clamp(13px, 2.3vmin, 15px);
+	margin-top: 8px;
+	font-size: clamp(13px, 2.2vmin, 15px);
 	color: var(--sl-status);
 	font-variant-numeric: tabular-nums;
 }
 
 #status.soul-loading .sl-size {
-	margin: 4px 0 0;
+	margin: 2px 0 0;
 	min-height: 1.3em;
 	font-size: 12px;
 	color: var(--sl-note);
@@ -353,11 +336,11 @@ body {
 }
 
 #status.soul-loading .sl-tip {
-	margin: clamp(22px, 5vmin, 40px) 0 0;
-	min-height: 3em;
+	margin: clamp(8px, 2vh, 18px) 0 0;
+	min-height: 2.9em;
 	max-width: 30em;
-	font-size: clamp(13px, 2.2vmin, 15px);
-	line-height: 1.55;
+	font-size: clamp(13px, 2.1vmin, 15px);
+	line-height: 1.5;
 	color: var(--sl-tagline);
 	opacity: 1;
 	transition: opacity 0.35s ease;
@@ -371,33 +354,32 @@ body {
 }
 
 #status.soul-loading .sl-first {
-	margin: 10px 0 0;
+	margin: 6px 0 0;
 	font-size: 12px;
 	color: var(--sl-note);
 	word-break: keep-all;
 }
 
-/* 오류·지원하지 않는 브라우저: 안내 상자만 보인다 */
+/* 오류·지원하지 않는 브라우저: 장면 위에 안내 상자만 보인다 */
 #status.soul-loading #status-notice {
 	position: relative;
-	z-index: 1;
+	z-index: 2;
 	max-width: min(520px, 86vw);
 	margin: 0;
 }
 
-#status.soul-loading[data-mode="notice"] .sl-center {
+#status.soul-loading[data-mode="notice"] .sl-ui {
 	display: none;
 }
 
-#status.soul-loading[data-mode="notice"] .sl-embers i {
+#status.soul-loading[data-mode="notice"] .sl-flame,
+#status.soul-loading[data-mode="notice"] .sl-motes i {
 	animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	#status.soul-loading .sl-embers { display: none; }
-	#status.soul-loading .sl-flame,
-	#status.soul-loading .sl-flame .sl-flame-inner,
-	#status.soul-loading .sl-ring .sl-ring-runes { animation: none; }
+	#status.soul-loading .sl-motes { display: none; }
+	#status.soul-loading .sl-flame { animation: none; }
 	#status.soul-loading,
 	#status.soul-loading .sl-tip { transition: none; }
 	#status.soul-loading .sl-bar.is-indeterminate .sl-fill { animation-duration: 3s; }
@@ -405,16 +387,17 @@ body {
 
 /* 낮은 화면(가로로 눕힌 휴대폰): 장식을 줄여 막대가 잘리지 않게 한다 */
 @media (max-height: 430px) {
-	#status.soul-loading .sl-soul { width: clamp(90px, 24vh, 130px); }
-	#status.soul-loading .sl-subtitle { margin-bottom: 14px; }
-	#status.soul-loading .sl-tip { margin-top: 14px; min-height: 2.4em; }
+	#status.soul-loading .sl-ui { padding-top: 6vh; }
+	#status.soul-loading .sl-title { font-size: clamp(30px, 11vh, 44px); }
+	#status.soul-loading .sl-subtitle { display: none; }
+	#status.soul-loading .sl-tip { margin-top: 8px; min-height: 2.4em; }
 	#status.soul-loading .sl-first { display: none; }
 }
 
 		</style>
 	<meta name="theme-color" content="#141c23">
 		<link rel="manifest" href="app.webmanifest">
-		<script defer src="web-app.js?v=81249949ba75b72717e2d4958e0f4c7f1b9cd3cf1a0c9c2f5925a7a945736848" data-release="81249949ba75b72717e2d4958e0f4c7f1b9cd3cf1a0c9c2f5925a7a945736848"></script>
+		<script defer src="web-app.js?v=dd719457ff271af591d24147a3f3e3cecd987675b4e7260b6d3e3d5f19beccec" data-release="dd719457ff271af591d24147a3f3e3cecd987675b4e7260b6d3e3d5f19beccec"></script>
 		</head>
 	<body>
 		<canvas id="canvas">
@@ -427,33 +410,11 @@ body {
 
 		<!--soul-loading:start-->
 		<div id="status" class="soul-loading" data-mode="progress">
-			<div class="sl-embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-			<div class="sl-center">
-				<div class="sl-soul" aria-hidden="true">
-					<svg class="sl-ring" viewBox="0 0 360 80" preserveAspectRatio="xMidYMax meet">
-						<ellipse cx="180" cy="40" rx="172" ry="29"/>
-						<ellipse cx="180" cy="40" rx="150" ry="25" class="sl-ring-runes"/>
-						<ellipse cx="180" cy="40" rx="128" ry="21"/>
-					</svg>
-					<svg class="sl-flame" viewBox="0 0 100 120">
-						<defs>
-							<linearGradient id="sl-grad-outer" x1="0" y1="0" x2="0" y2="1">
-								<stop offset="0" stop-color="#c8fbf4" stop-opacity="0.95"/>
-								<stop offset="0.55" stop-color="#6fdcd4" stop-opacity="0.92"/>
-								<stop offset="1" stop-color="#247f86" stop-opacity="0.95"/>
-							</linearGradient>
-							<linearGradient id="sl-grad-inner" x1="0" y1="0" x2="0" y2="1">
-								<stop offset="0" stop-color="#eafffc"/>
-								<stop offset="1" stop-color="#7fe8de"/>
-							</linearGradient>
-						</defs>
-						<path fill="url(#sl-grad-outer)" d="M52 2C54 20 74 34 77 62C80 90 67 112 50 112C33 112 20 90 23 64C25 46 36 40 38 24C44 32 48 28 52 2Z"/>
-						<g class="sl-flame-inner">
-							<path fill="url(#sl-grad-inner)" d="M50 38C52 54 64 62 65 80C66 96 59 107 50 107C41 107 34 96 35 82C36 70 43 64 44 52C47 57 49 51 50 38Z"/>
-							<path fill="#ffffff" fill-opacity="0.92" d="M50 66C52 74 58 80 58 90C58 98 54 104 50 104C46 104 42 98 42 90C42 82 48 76 50 66Z"/>
-						</g>
-					</svg>
-				</div>
+			<div class="sl-stage" id="sl-stage" aria-hidden="true">
+				<div class="sl-motes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+				<div class="sl-flame"></div>
+			</div>
+			<div class="sl-ui">
 				<h1 class="sl-title">The soul</h1>
 				<p class="sl-subtitle">깊은 어둠 속, 다시 시작되는 모험</p>
 				<div class="sl-meter">
@@ -467,6 +428,7 @@ body {
 			</div>
 			<div id="status-notice"></div>
 		</div>
+
 		<script id="soul-loading-script">
 // 웹 첫 로딩 화면 동작. Godot 셸의 onProgress/setStatusMode에서 progress()/leave()를 부른다.
 // game-loader.js가 게임 데이터를 20MB 조각으로 내려주기 때문에 Godot가 알려주는 진행은 계단처럼 뛴다.
@@ -488,6 +450,7 @@ function createSoulLoading(doc, win) {
   const LEAVE_TIME = 480;
 
   const root = doc.getElementById('status');
+  const stage = doc.getElementById('sl-stage');
   const bar = doc.getElementById('sl-bar');
   const fill = doc.getElementById('sl-fill');
   const phase = doc.getElementById('sl-phase');
@@ -508,6 +471,25 @@ function createSoulLoading(doc, win) {
   let leaving = false;
 
   const now = () => (win.performance && win.performance.now ? win.performance.now() : Date.now());
+
+  // 픽셀 장면(320×180)을 화면에 맞춘다. 보통은 화면을 꽉 채우고(cover),
+  // 아주 넓은 화면은 높이에 맞추고 양옆을 어둡게 풀며, 세로로 긴 화면은 룬 고리가 잘리지 않게 줄이고 위아래를 푼다.
+  function layout() {
+    if (!stage) return;
+    const vw = win.innerWidth || 1280;
+    const vh = win.innerHeight || 720;
+    const aspect = vw / vh;
+    let scale = Math.max(vw / 320, vh / 180);
+    if (aspect > 1.9) scale = vh / 180;
+    else if (aspect < 1.25) scale = Math.min(scale, vw / 175);
+    scale = Math.max(1, Math.round(scale * 100) / 100);
+    stage.style.width = (320 * scale) + 'px';
+    stage.style.height = (180 * scale) + 'px';
+    // 세로로 긴 화면에서는 장면을 조금 위로 올려 아래쪽 글자 자리를 만든다.
+    stage.style.top = aspect < 1.25 ? '44%' : '50%';
+    stage.classList.toggle('fade-x', aspect > 1.9);
+    stage.classList.toggle('fade-y', aspect < 1.25);
+  }
 
   function setBarState(state) {
     bar.classList.toggle('is-indeterminate', state === 'unknown');
@@ -596,6 +578,7 @@ function createSoulLoading(doc, win) {
     if (frame) win.cancelAnimationFrame(frame);
     frame = 0;
     win.clearInterval(timer);
+    if (win.removeEventListener) win.removeEventListener('resize', layout);
     const target = overlay || root;
     const reduced = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
@@ -607,19 +590,21 @@ function createSoulLoading(doc, win) {
     win.setTimeout(function () { target.remove(); }, LEAVE_TIME);
   }
 
+  layout();
+  if (win.addEventListener) win.addEventListener('resize', layout);
   showTip(tipIndex);
   timer = win.setInterval(nextTip, TIP_INTERVAL);
-  return { progress, leave, tips: TIPS, tip: showTip };
+  return { progress, leave, layout, tips: TIPS, tip: showTip };
 }
 
 const soulLoading = createSoulLoading(document, window);
 		</script>
 		<!--soul-loading:end-->
 
-		<script src="game-loader.js?v=d3b16ecb2c0b9d03"></script>
+		<script src="game-loader.js?v=b85b8470e0738c52"></script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":188158048,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":188182760,"index.wasm":39509339},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 function configureGameCanvas(canvas) {
   const aspect = 16 / 9;
