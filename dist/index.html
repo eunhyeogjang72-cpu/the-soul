@@ -238,6 +238,30 @@ body {
 	background: linear-gradient(to top, rgba(3, 8, 10, 0.95) 0, rgba(3, 8, 10, 0.82) 55%, rgba(3, 8, 10, 0) 100%);
 }
 
+#status.soul-loading .sl-title-stage {
+	position: relative;
+}
+
+#status.soul-loading .sl-title-stage::before {
+	content: '';
+	position: absolute;
+	inset: -35% -9% -8%;
+	pointer-events: none;
+	background:
+		radial-gradient(ellipse at 44% 69%, #d5fff5 0, #77dfcf 13%, transparent 48%),
+		radial-gradient(ellipse at 69% 63%, #47c4bc99 0, transparent 35%),
+		radial-gradient(ellipse at 28% 80%, #3ac4b5aa 0, transparent 41%);
+	filter: blur(4px);
+	animation: sl-title-flare 0.70s 0.08s ease-out both;
+}
+
+@keyframes sl-title-flare {
+	0% { opacity: 0; transform: translateX(43%) scale(0.18, 0.28); }
+	28% { opacity: 0.93; transform: translateX(23%) scale(0.46, 0.93); }
+	62% { opacity: 0.77; transform: translateX(-10%) scale(0.96, 1.13); }
+	100% { opacity: 0; transform: translateX(-36%) scale(0.40, 0.48); }
+}
+
 #status.soul-loading .sl-title {
 	margin: 0;
 	font-family: 'Soul Title', 'Noto Serif', 'Noto Serif KR', Georgia, 'Times New Roman', serif;
@@ -247,6 +271,19 @@ body {
 	letter-spacing: 0.01em;
 	color: var(--sl-cream);
 	text-shadow: 0 0 22px rgba(120, 224, 214, 0.25), 0 2px 0 rgba(0, 0, 0, 0.6);
+	animation: sl-title-write 1.5s 0.88s ease-out both, sl-title-smolder 2.6s 2.38s ease-in-out infinite alternate;
+}
+
+@keyframes sl-title-write {
+	0% { clip-path: inset(-0.6em 101% -0.6em -0.6em); color: var(--sl-teal); }
+	75% { clip-path: inset(-0.6em 0 -0.6em -0.6em); color: #b1f4e7; }
+	87% { clip-path: inset(-0.6em -0.6em); color: #ebfff8; text-shadow: 0 -0.1em 0.38em #78e0d6, 0 0 0.7em #34a8aa; }
+	100% { clip-path: inset(-0.6em -0.6em); color: var(--sl-cream); }
+}
+
+@keyframes sl-title-smolder {
+	from { text-shadow: 0 -0.04em 0.32em rgba(120, 224, 214, 0.28), 0 2px 0 rgba(0, 0, 0, 0.6); }
+	to { text-shadow: 0 -0.09em 0.42em rgba(120, 224, 214, 0.55), 0 2px 0 rgba(0, 0, 0, 0.6); }
 }
 
 #status.soul-loading .sl-subtitle {
@@ -380,6 +417,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
 	#status.soul-loading .sl-motes { display: none; }
 	#status.soul-loading .sl-flame { animation: none; }
+	#status.soul-loading .sl-title-stage::before { display: none; }
+	#status.soul-loading .sl-title { animation: none; }
 	#status.soul-loading,
 	#status.soul-loading .sl-tip { transition: none; }
 	#status.soul-loading .sl-bar.is-indeterminate .sl-fill { animation-duration: 3s; }
@@ -397,7 +436,7 @@ body {
 		</style>
 	<meta name="theme-color" content="#141c23">
 		<link rel="manifest" href="app.webmanifest">
-		<script defer src="web-app.js?v=6245c795450e6c14bb8f512f166d59583d8867eaca5539c6a7c73a2841eee119" data-release="6245c795450e6c14bb8f512f166d59583d8867eaca5539c6a7c73a2841eee119"></script>
+		<script defer src="web-app.js?v=4b6d504dda75b2479fe6c4c6297e7b858c65c72e19269f8924c1d2099ef45ea4" data-release="4b6d504dda75b2479fe6c4c6297e7b858c65c72e19269f8924c1d2099ef45ea4"></script>
 		</head>
 	<body>
 		<canvas id="canvas">
@@ -415,7 +454,9 @@ body {
 				<div class="sl-flame"></div>
 			</div>
 			<div class="sl-ui">
-				<h1 class="sl-title">The soul</h1>
+				<div class="sl-title-stage">
+					<h1 class="sl-title">The soul</h1>
+				</div>
 				<p class="sl-subtitle">깊은 어둠 속, 다시 시작되는 모험</p>
 				<div class="sl-meter">
 					<progress id="status-progress" aria-label="게임 내려받기" max="100"></progress>
@@ -601,10 +642,10 @@ const soulLoading = createSoulLoading(document, window);
 		</script>
 		<!--soul-loading:end-->
 
-		<script src="game-loader.js?v=f408175761566c9d"></script>
+		<script src="game-loader.js?v=9bbaeb23ca240402"></script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":197726972,"index.wasm":39509339},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":197838116,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 function configureGameCanvas(canvas) {
   const aspect = 16 / 9;
