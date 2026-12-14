@@ -1,50 +1,50 @@
 {
   "index.pck": {
-    "size": 198293580,
-    "storedSize": 198293580,
+    "size": 198295180,
+    "storedSize": 198295180,
     "encoding": "identity",
-    "sha256": "08d398a8ff80275a5ad7edd7313107d087187ab135fbd89c142d279bc2060f0b",
+    "sha256": "f84b8b299c8fd4c2eb4f67feb6b4eca6cc05df5e5e3339a13b7d9e299ac988f5",
     "type": "application/octet-stream",
     "parts": [
       {
-        "file": "game-assets/08d398a8ff80275a5ad7edd7313107d087187ab135fbd89c142d279bc2060f0b/index.pck.000.bin",
+        "file": "game-assets/f84b8b299c8fd4c2eb4f67feb6b4eca6cc05df5e5e3339a13b7d9e299ac988f5/index.pck.000.bin",
         "size": 20971520
       },
       {
-        "file": "game-assets/08d398a8ff80275a5ad7edd7313107d087187ab135fbd89c142d279bc2060f0b/index.pck.001.bin",
+        "file": "game-assets/f84b8b299c8fd4c2eb4f67feb6b4eca6cc05df5e5e3339a13b7d9e299ac988f5/index.pck.001.bin",
         "size": 20971520
       },
       {
-        "file": "game-assets/08d398a8ff80275a5ad7edd7313107d087187ab135fbd89c142d279bc2060f0b/index.pck.002.bin",
+        "file": "game-assets/f84b8b299c8fd4c2eb4f67feb6b4eca6cc05df5e5e3339a13b7d9e299ac988f5/index.pck.002.bin",
         "size": 20971520
       },
       {
-        "file": "game-assets/08d398a8ff80275a5ad7edd7313107d087187ab135fbd89c142d279bc2060f0b/index.pck.003.bin",
+        "file": "game-assets/f84b8b299c8fd4c2eb4f67feb6b4eca6cc05df5e5e3339a13b7d9e299ac988f5/index.pck.003.bin",
         "size": 20971520
       },
       {
-        "file": "game-assets/08d398a8ff80275a5ad7edd7313107d087187ab135fbd89c142d279bc2060f0b/index.pck.004.bin",
+        "file": "game-assets/f84b8b299c8fd4c2eb4f67feb6b4eca6cc05df5e5e3339a13b7d9e299ac988f5/index.pck.004.bin",
         "size": 20971520
       },
       {
-        "file": "game-assets/08d398a8ff80275a5ad7edd7313107d087187ab135fbd89c142d279bc2060f0b/index.pck.005.bin",
+        "file": "game-assets/f84b8b299c8fd4c2eb4f67feb6b4eca6cc05df5e5e3339a13b7d9e299ac988f5/index.pck.005.bin",
         "size": 20971520
       },
       {
-        "file": "game-assets/08d398a8ff80275a5ad7edd7313107d087187ab135fbd89c142d279bc2060f0b/index.pck.006.bin",
+        "file": "game-assets/f84b8b299c8fd4c2eb4f67feb6b4eca6cc05df5e5e3339a13b7d9e299ac988f5/index.pck.006.bin",
         "size": 20971520
       },
       {
-        "file": "game-assets/08d398a8ff80275a5ad7edd7313107d087187ab135fbd89c142d279bc2060f0b/index.pck.007.bin",
+        "file": "game-assets/f84b8b299c8fd4c2eb4f67feb6b4eca6cc05df5e5e3339a13b7d9e299ac988f5/index.pck.007.bin",
         "size": 20971520
       },
       {
-        "file": "game-assets/08d398a8ff80275a5ad7edd7313107d087187ab135fbd89c142d279bc2060f0b/index.pck.008.bin",
+        "file": "game-assets/f84b8b299c8fd4c2eb4f67feb6b4eca6cc05df5e5e3339a13b7d9e299ac988f5/index.pck.008.bin",
         "size": 20971520
       },
       {
-        "file": "game-assets/08d398a8ff80275a5ad7edd7313107d087187ab135fbd89c142d279bc2060f0b/index.pck.009.bin",
-        "size": 9549900
+        "file": "game-assets/f84b8b299c8fd4c2eb4f67feb6b4eca6cc05df5e5e3339a13b7d9e299ac988f5/index.pck.009.bin",
+        "size": 9551500
       }
     ]
   },
