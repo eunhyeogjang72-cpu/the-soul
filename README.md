@@ -4,9 +4,10 @@ GitHub Pages에서 실행하는 Godot 웹 게임입니다. 이 저장소에는 �
 
 ## 배포
 
-1. eunhyeogjang72-cpu/the-soul 저장소에서 배포 브랜치를 만들고 이 묶음의 파일을 반영합니다. 이전 버전의 dist는 새 dist로 교체합니다.
-2. 변경 사항을 main에 병합하면 Publish The Soul 워크플로가 GitHub Pages로 배포합니다.
-3. **Actions → Publish The Soul**에서 결과와 게임 주소를 확인합니다.
+게임 파일을 직접 올리지 않습니다. 소스 저장소에서 `bash tools/deploy-web.sh`를 실행하면
+`build/source-ref.txt`에 소스 커밋이 적히고, Publish The Soul 워크플로가 빌드·검증·부팅 검사 후 게시합니다.
+비공개 소스를 받으려면 저장소 비밀값 `SOURCE_TOKEN`(the-soul-source, Contents 읽기 전용)이 필요합니다.
+결과는 **Actions → Publish The Soul**에서 확인합니다. 실패하면 사이트는 이전 버전 그대로입니다.
 
 다른 저장소에서 처음 배포할 때는 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 선택합니다.
 
@@ -29,11 +30,8 @@ GitHub가 제공하는 TXT 인증값을 사용하며, 이전 Sites의 TXT 값은
 
 ## 업데이트
 
-새로 준비한 웹 파일로 dist를 교체하고 main에 올리면 자동 배포됩니다.
 설치된 웹 앱은 인터넷에 연결해 새로 열 때 최신 빌드를 받습니다.
 게임을 켜 둔 상태에서는 앱으로 돌아올 때 새 버전이 있으면 업데이트 버튼이 표시됩니다.
-큰 파일은 각각 20MiB 이하로 분할돼 있습니다. 전체 묶음은 Git으로 올립니다.
-이름이 같은 index.pck, index.wasm 원본을 추가하지 마세요. 브라우저에서 분할 파일을 조립합니다.
 
 공식 안내: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
 도메인 안내: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site

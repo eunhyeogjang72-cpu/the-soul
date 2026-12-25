@@ -1,8 +1,14 @@
 name: Publish The Soul
 
+# 원본은 the-soul-source 의 tools/web-app/pages.yml 입니다. 배포 저장소에서 직접 고치지 않습니다.
+# 배포: build/source-ref.txt 에 소스 커밋(40자)을 적어 main 에 올리면 여기서 빌드해 게시합니다.
+# 예전 방식: dist/ 를 올리면 그대로 게시합니다.
+# 이 저장소는 공개라 기록을 누구나 볼 수 있으므로, Godot 출력은 파일에만 남깁니다.
+
 on:
   push:
     branches: [main]
+    paths: ['build/source-ref.txt', 'dist/**', 'scripts/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -15,23 +21,111 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Get game files
+      - name: Get deploy repo
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            build
+            scripts
+      - name: Pick what to publish
+        id: pick
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          changed=$(git diff --name-only --no-renames "$BEFORE" HEAD -- build/source-ref.txt dist 2>/dev/null || true)
+          if grep -qx build/source-ref.txt <<<"$changed"; then
+            mode=source
+          elif grep -q '^dist/' <<<"$changed"; then
+            mode=dist
+          else
+            # 수동 실행이나 설정만 바뀐 경우에는 더 최근에 바뀐 쪽을 게시합니다.
+            ref=$(git log -1 --format=%ct -- build/source-ref.txt)
+            dist=$(git log -1 --format=%ct -- dist)
+            if [ -n "$ref" ] && [ "$ref" -ge "${dist:-0}" ]; then mode=source; else mode=dist; fi
+          fi
+          echo "publishing from: $mode"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - name: Get committed game files
+        if: steps.pick.outputs.mode == 'dist'
+        run: |
+          git sparse-checkout add dist
+          echo "SITE=$GITHUB_WORKSPACE/dist" >> "$GITHUB_ENV"
+          echo "VERIFY=$GITHUB_WORKSPACE/scripts/verify-export.mjs" >> "$GITHUB_ENV"
+      - name: Read source commit
+        id: ref
+        if: steps.pick.outputs.mode == 'source'
+        env:
+          TOKEN: ${{ secrets.SOURCE_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "::error::SOURCE_TOKEN is not registered"; exit 1; fi
+          echo "sha=$(head -c 40 build/source-ref.txt)" >> "$GITHUB_OUTPUT"
+      - name: Get source
+        if: steps.pick.outputs.mode == 'source'
+        uses: actions/checkout@v6
+        with:
+          repository: eunhyeogjang72-cpu/the-soul-source
+          ref: ${{ steps.ref.outputs.sha }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          path: source
+          persist-credentials: false
+      - name: Godot cache
+        id: godot
+        if: steps.pick.outputs.mode == 'source'
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates/4.7.stable
+          key: godot-4.7-stable-web-v1
+      - name: Get Godot
+        if: steps.pick.outputs.mode == 'source' && steps.godot.outputs.cache-hit != 'true'
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/4.7-stable
+          mkdir -p ~/godot ~/.local/share/godot/export_templates/4.7.stable
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" $base/Godot_v4.7-stable_linux.x86_64.zip
+          curl -fsSL -o "$RUNNER_TEMP/templates.tpz" $base/Godot_v4.7-stable_export_templates.tpz
+          unzip -q "$RUNNER_TEMP/godot.zip" -d ~/godot
+          unzip -q -j "$RUNNER_TEMP/templates.tpz" templates/version.txt 'templates/web_nothreads_*' -d ~/.local/share/godot/export_templates/4.7.stable
+      - name: Build from source
+        if: steps.pick.outputs.mode == 'source'
+        working-directory: source
+        run: |
+          godot=$(ls ~/godot/Godot_v*_linux.x86_64)
+          mkdir -p web-site/dist
+          "$godot" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1 || { echo "import failed"; exit 1; }
+          "$godot" --headless --path . --export-release Web "$PWD/web-site/dist/index.html" > "$RUNNER_TEMP/export.log" 2>&1 || { echo "export failed"; exit 1; }
+          errors=$(grep -cE '^ERROR|SCRIPT ERROR' "$RUNNER_TEMP/export.log" || true)
+          echo "export errors: $errors"
+          test "$errors" = 0
+          node tools/prepare-github-pages.mjs web-site/dist "$RUNNER_TEMP/pages" > "$RUNNER_TEMP/pack.log" 2>&1 || { echo "packaging failed"; exit 1; }
+          echo "SITE=$RUNNER_TEMP/pages/dist" >> "$GITHUB_ENV"
+          echo "VERIFY=$RUNNER_TEMP/pages/scripts/verify-export.mjs" >> "$GITHUB_ENV"
       - name: Verify exported game
         run: |
-          node scripts/verify-export.mjs dist
-          node scripts/verify-export.mjs dist https://eunhyeogjang72-cpu.github.io/the-soul/
+          node "$VERIFY" "$SITE"
+          node "$VERIFY" "$SITE" https://eunhyeogjang72-cpu.github.io/the-soul/
+      - name: Install browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.63.0 > "$RUNNER_TEMP/pw.log" 2>&1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium > "$RUNNER_TEMP/browser.log" 2>&1
+      - name: Boot check
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node scripts/boot-check.mjs "$SITE"
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload game
         uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: ${{ env.SITE }}
   deploy:
     needs: build
     runs-on: ubuntu-latest
