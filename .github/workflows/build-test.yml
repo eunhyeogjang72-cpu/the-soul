@@ -1,0 +1,74 @@
+# 시험용: 소스 저장소를 받아 웹 빌드와 검증까지만 합니다. 게시 단계는 없습니다.
+# 이 저장소는 공개라 기록을 누구나 볼 수 있으므로, Godot 출력은 파일에만 남기고 개수만 보여 줍니다.
+name: Build test (no publish)
+
+on:
+  push:
+    branches: [claude/lucid-wright-t0db3t]
+    paths: ['.github/workflows/build-test.yml', 'build/source-ref.txt']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Get build request
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: build
+      - name: Check key
+        id: key
+        env:
+          TOKEN: ${{ secrets.SOURCE_TOKEN }}
+        run: |
+          echo "sha=$(head -c 40 build/source-ref.txt)" >> "$GITHUB_OUTPUT"
+          if [ -z "$TOKEN" ]; then echo "::warning::SOURCE_TOKEN is not registered, build skipped"; else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Get source
+        if: steps.key.outputs.ok == '1'
+        uses: actions/checkout@v6
+        with:
+          repository: eunhyeogjang72-cpu/the-soul-source
+          ref: ${{ steps.key.outputs.sha }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          path: source
+          persist-credentials: false
+      - name: Set up Node.js
+        if: steps.key.outputs.ok == '1'
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Godot cache
+        id: godot
+        if: steps.key.outputs.ok == '1'
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates/4.7.stable
+          key: godot-4.7-stable-web-v1
+      - name: Get Godot
+        if: steps.key.outputs.ok == '1' && steps.godot.outputs.cache-hit != 'true'
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/4.7-stable
+          mkdir -p ~/godot ~/.local/share/godot/export_templates/4.7.stable
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" $base/Godot_v4.7-stable_linux.x86_64.zip
+          curl -fsSL -o "$RUNNER_TEMP/templates.tpz" $base/Godot_v4.7-stable_export_templates.tpz
+          unzip -q "$RUNNER_TEMP/godot.zip" -d ~/godot
+          unzip -q -j "$RUNNER_TEMP/templates.tpz" templates/version.txt 'templates/web_nothreads_*' -d ~/.local/share/godot/export_templates/4.7.stable
+      - name: Build and check
+        if: steps.key.outputs.ok == '1'
+        working-directory: source
+        run: |
+          godot=$(ls ~/godot/Godot_v*_linux.x86_64)
+          mkdir -p web-site/dist
+          "$godot" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1 || { echo "import failed"; exit 1; }
+          "$godot" --headless --path . --export-release Web "$PWD/web-site/dist/index.html" > "$RUNNER_TEMP/export.log" 2>&1 || { echo "export failed"; exit 1; }
+          errors=$(grep -cE '^ERROR|SCRIPT ERROR' "$RUNNER_TEMP/export.log" || true)
+          echo "export errors: $errors"
+          test "$errors" = 0
+          node tools/prepare-github-pages.mjs web-site/dist "$RUNNER_TEMP/pages" > "$RUNNER_TEMP/pack.log" 2>&1 || { echo "packaging failed"; exit 1; }
+          node "$RUNNER_TEMP/pages/scripts/verify-export.mjs" "$RUNNER_TEMP/pages/dist"
+          echo "package: $(du -sm "$RUNNER_TEMP/pages/dist" | cut -f1)MB, game data: $(stat -c %s web-site/dist/index.pck) bytes"
